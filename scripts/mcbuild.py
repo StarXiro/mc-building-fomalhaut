@@ -50,6 +50,10 @@ def main():
         p.add_argument("job", type=Path)
         if name in ("review", "record", "catalog"):
             p.add_argument("output", type=Path)
+    p = sub.add_parser("compare", help="preview a proposed edit from matching viewpoints")
+    p.add_argument("scene", type=Path)
+    p.add_argument("study", type=Path)
+    p.add_argument("output", type=Path)
     p = sub.add_parser("find", help="search building notes")
     p.add_argument("phrase")
     p.add_argument("--book", type=Path, default=ROOT / "examples/lessons.json")
@@ -63,6 +67,10 @@ def main():
         else:
             job = scene.load(args.job)
         return scene.export(job, args.output, args.data_version, args.registry)
+    if name == "compare":
+        from compare import compare
+
+        return compare(scene.load(args.scene), scene.load(args.study), args.output)
     if name == "catalog":
         return reports.catalog(args.job, args.output)
     if name in analysis:
@@ -80,6 +88,12 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     try:
         print(json.dumps(main(), ensure_ascii=False, indent=2, allow_nan=False))
+    except ModuleNotFoundError as exc:
+        if exc.name == "PIL":
+            sys.exit(
+                "mcbuild: install Pillow with python -m pip install -r requirements-images.txt"
+            )
+        sys.exit(f"mcbuild: {exc}")
     except (
         OSError,
         ValueError,

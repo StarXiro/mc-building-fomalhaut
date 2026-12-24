@@ -39,9 +39,22 @@ python scripts/mcbuild.py find 屋檐
 
 模型按完整状态名匹配。一个盒子用局部最小角和最大角表示，顺序为 [x0,y0,z0,x1,y1,z1]，16 表示一格。boxes 是视觉近似，collision 是碰撞形状。solid 为 true 表示两者均按整块处理。空数组表示该类形状为空，未提供的已占用格标为 unknown。选材表省略 boxes 时用整块。没有列入 blocks 的位置按空气处理，因此导入局部片段前须确认包含整条视线和活动范围。
 
-## 可选的本地材质取样与实拍比较
+## 试改前后对照
 
-仅这两项需要 Pillow。可在独立环境中运行 `python -m pip install -r requirements-images.txt`。
+`compare`、`catalog` 和 `review` 需要 Pillow。可在独立环境中运行 `python -m pip install -r requirements-images.txt`。
+
+先运行上面的 demo。用已有场景和一份独立的[试改清单](../examples/bridge-study.json)生成可离线查看的 HTML。
+
+```sh
+python scripts/mcbuild.py compare out/bridge/scene.json examples/bridge-study.json out/pair.html
+```
+
+- 基准是当前场景应用已有 edits 后的实际状态。试改清单的 edits 在此基础上生效，仍检查旧值、protected 和 openings。输出只含报告，不会改写场景。试两种方案时用同一个基准和相同机位，各写一份新报告。
+- views 填 1 至 12 个具名机位，eye 为眼位，yaw、pitch 和垂直 fov 均用度，size 默认 [320,180]，最大 [640,480]。可选 note 写下这个位置想看清什么。试改清单内可补充 colors，两个版本使用同一套色卡。
+- 从每个像素中心发出一条射线，沿该方向最多检查 64 格。changed_pixels 表示第一处命中的坐标或方块状态发生变化的像素数，包括原来只看见天空的位置。即便预览颜色相同也可能有变化。细小的指路标记只占几像素，挡住它仍然可能影响使用。
+- 这是整格占位预览，所有方块都按不透明立方体计算。缺少配色的方块显示灰色。检查薄件与玻璃时改用 view 的显式模型和游戏实拍。试改效果已确定时，再将改动写回可重放的工程。
+
+## 可选的本地材质取样与实拍比较
 
 ```sh
 python scripts/mcbuild.py catalog my-project/faces.json my-project/samples.json

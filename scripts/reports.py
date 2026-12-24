@@ -77,14 +77,19 @@ def status(path):
 
 
 def search(text, path):
+    # Keep single-character lookups, but don't match longer words on one incidental glyph.
+    single = set(re.findall(r"(?<![一-鿿])[一-鿿](?![一-鿿])", text))
+
     def terms(value):
-        return set(re.findall(r"[a-z0-9]+|[一-鿿]", value.lower()))
+        words = set(re.findall(r"[a-z0-9]+", value.lower()))
+        words.update(re.findall(r"(?=([一-鿿]{2}))", value))
+        return words | single.intersection(value)
 
     keys = terms(text)
     matches = []
     for item in load(path)["lessons"]:
         score = len(terms(item["problem"]) & keys) * 3 + len(
-            keys & terms(item["check"] + item["exception"])
+            keys & terms(item["check"] + " " + item["exception"])
         )
         if score:
             matches.append((score, item))

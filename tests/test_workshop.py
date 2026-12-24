@@ -357,6 +357,122 @@ class Workshop(unittest.TestCase):
         job["parts"][0]["textures"]["south"] = "../outside.png"
         self.call("catalog", self.put(job), "outside.json", ok=False)
 
+    def require_pillow(self):
+        from importlib.util import find_spec
+
+        if find_spec("PIL") is None:
+            self.skipTest("optional Pillow")
+
+    def comparison_fixture(self):
+        self.require_pillow()
+        scene = {
+            "blocks": [[0, 0, 2, "stone"], [0, 0, 4, "stone"]],
+            "colors": {"stone": "#a79585", "dirt": "#885537"},
+        }
+        study = {
+            "edits": [[0, 0, 4, "stone", "dirt"]],
+            "views": [
+                {
+                    "name": "<front>",
+                    "eye": [0.5, 0.5, 0.5],
+                    "yaw": 0,
+                    "pitch": 0,
+                    "fov": 60,
+                    "size": [64, 40],
+                },
+                {
+                    "name": "back",
+                    "eye": [0.5, 0.5, 6.5],
+                    "yaw": 180,
+                    "pitch": 0,
+                    "fov": 60,
+                    "size": [64, 40],
+                },
+            ],
+        }
+        return scene, study
+
+    def compare(self, scene, study, name="pair.html", ok=True):
+        return self.call("compare", self.put(scene, "scene.json"), self.put(study), name, ok=ok)
+
+    def test_compare_distinguishes_hidden_edits_and_exports_html(self):
+        scene, study = self.comparison_fixture()
+        result = self.compare(scene, study)
+        self.assertEqual(result["changed_cells"], 1)
+        front, back = result["views"]
+        self.assertEqual(front["changed_pixels"], 0)
+        self.assertEqual(back["changed_pixels"], 24 * 24)
+        page = (self.work / "pair.html").read_text(encoding="utf8")
+        self.assertIn("&lt;front&gt;", page)
+        self.assertNotIn("<front>", page)
+        self.assertGreaterEqual(page.count("data:image/png;base64,"), 4)
+        self.compare(scene, study, ok=False)
+        self.assertEqual((self.work / "pair.html").read_text(encoding="utf8"), page)
+
+    def test_compare_starts_from_existing_edits_and_enforces_guards(self):
+        scene, study = self.comparison_fixture()
+        scene["edits"] = [[0, 0, 4, "stone", "dirt"]]
+        self.compare(scene, study, ok=False)
+        study["edits"] = [[0, 0, 4, "dirt", None]]
+        scene["protected"] = [[0, 0, 4]]
+        self.compare(scene, study, ok=False)
+        scene["protected"] = []
+        scene["openings"] = [[0, 0, 3]]
+        study["edits"].append([0, 0, 3, None, "stone"])
+        self.compare(scene, study, ok=False)
+        study["edits"].pop()
+        result = self.compare(scene, study)
+        self.assertEqual(result["views"][0]["changed_pixels"], 0)
+        self.assertGreater(result["views"][1]["changed_pixels"], 0)
+
+    def test_compare_stops_at_64_blocks_even_on_oblique_rays(self):
+        scene, study = self.comparison_fixture()
+        scene["blocks"] = [[70, 0, 35, "stone"]]
+        study["edits"] = [[70, 0, 35, "stone", None]]
+        study["views"] = [dict(study["views"][0], fov=90, size=[3, 1])]
+        result = self.compare(scene, study)
+        self.assertEqual(result["views"][0]["changed_pixels"], 0)
+
+    def test_compare_requires_valid_views(self):
+        scene, study = self.comparison_fixture()
+        first = study["views"][0]
+        for views in (
+            [],
+            [first, first],
+            [dict(first, size=[-1, 32])],
+            [dict(first, fov=180)],
+            [dict(first, size=[999999, 999999])],
+            [dict(first, eye=[0.5, 0.5, 4.5])],
+        ):
+            self.compare(scene, dict(study, views=views), ok=False)
+            self.assertFalse((self.work / "pair.html").exists())
+
+    def test_search_prefers_phrases_to_scattered_characters(self):
+        book = self.put(
+            {
+                "lessons": [
+                    {"problem": "窗前的风景", "check": "看开口", "exception": "门厅"},
+                    {"problem": "窗景", "check": "看开口", "exception": "门厅"},
+                ]
+            }
+        )
+        hits = self.call("find", "窗景", "--book", book)
+        self.assertEqual(hits[0]["problem"], "窗景")
+        self.assertEqual(self.call("find", "窗台", "--book", book), [])
+        self.assertEqual(len(self.call("find", "窗", "--book", book)), 2)
+
+    def test_compare_bridge_keeps_entrance_but_interrupts_view(self):
+        self.require_pillow()
+        self.call("demo", "bridge")
+        study = json.loads((ROOT / "examples/bridge-study.json").read_text(encoding="utf8"))
+        for v in study["views"]:
+            v["size"] = [80, 45]
+        result = self.call("compare", "bridge/scene.json", self.put(study), "pair.html")
+        self.assertEqual(result["changed_cells"], 9)
+        entrance, middle, bank = result["views"]
+        self.assertLess(entrance["changed_pixels"], bank["changed_pixels"])
+        self.assertLess(bank["changed_pixels"], middle["changed_pixels"])
+
     def test_example_jobs(self):
         for cmd in ("terrain", "view", "select", "route"):
             self.call(cmd, ROOT / "examples" / (cmd + ".json"))

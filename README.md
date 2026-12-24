@@ -50,7 +50,7 @@ git clone https://github.com/StarXiro/mc-building-fomalhaut.git .agents/skills/m
 | 地形满是坑、桥头悬空、玩家被卡住 | [场地与游玩](references/landscape.md) · [施工与表现](references/craft.md) | `terrain`、`route` |
 | 薄件太粗、转角跳色、玻璃后面发灰 | [光色与截面](references/surfaces.md) | `catalog`、`select` |
 | 雕塑只在正面成立、截图对不齐 | [形体与复刻](references/shape.md) | `view` |
-| 多次返修、对比截图、换人继续施工 | [审图与交付](references/review.md) · [工具手册](references/tools.md) | `review`、`record`、`status`、`find` |
+| 多次返修、试加细节、对比截图、换人继续施工 | [审图与交付](references/review.md) · [工具手册](references/tools.md) | `compare`、`review`、`record`、`status`、`find` |
 
 ```sh
 python scripts/mcbuild.py view examples/view.json
@@ -59,7 +59,18 @@ python scripts/mcbuild.py select examples/select.json
 python scripts/mcbuild.py terrain examples/terrain.json
 ```
 
-通行样例故意在途中放了一个上半砖。先看报告指出的坐标，再把半砖提高一格复测。工具依据输入的模型和路线计算，不会打开或改写游戏存档。材质取样和截图对比两项需另装 `requirements-images.txt`。
+通行样例故意在途中放了一个上半砖。先看报告指出的坐标，再把半砖提高一格复测。工具依据输入的模型和路线计算，不会打开或改写游戏存档。材质取样、视角试改和截图对比需要 Pillow。
+
+## 在桥上看一眼再决定
+
+每跨正中加一根木柱，走在桥上的人会看到什么？运行前面的 demo 后，试试这组[同机位对照](examples/bridge-study.json)。
+
+```sh
+python -m pip install -r requirements-images.txt
+python scripts/mcbuild.py compare out/bridge/scene.json examples/bridge-study.json out/pair.html
+```
+
+打开 `out/pair.html`，依次看桥头、桥中和岸边。桥头几乎看不出差别，桥中看出去却多了一根正对眼睛的柱子。试着只留下两端的柱子，再用另一个输出文件名复查。报告使用整格占位和示意色，保留原场景。
 
 ## 一起完善
 

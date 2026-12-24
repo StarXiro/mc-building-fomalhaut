@@ -1,0 +1,15 @@
+{
+  "edits": [
+    [-6,6,2,null,"stripped_spruce_log"], [-6,7,2,null,"stripped_spruce_log"], [-6,8,2,null,"stripped_spruce_log"],
+    [0,6,2,null,"stripped_spruce_log"], [0,7,2,null,"stripped_spruce_log"], [0,8,2,null,"stripped_spruce_log"],
+    [6,6,2,null,"stripped_spruce_log"], [6,7,2,null,"stripped_spruce_log"], [6,8,2,null,"stripped_spruce_log"]
+  ],
+  "views": [
+    {"name":"桥头进场","eye":[-13.5,6.62,0.5],"yaw":-90,"pitch":0,"fov":66,
+     "note":"沿中线看过去，新增的木柱有多少被原来的柱子挡住？"},
+    {"name":"桥中停留","eye":[0.5,6.62,-0.5],"yaw":0,"pitch":0,"fov":66,
+     "note":"转身朝窗外看，检查中间一扇开口还剩多少连续的视野。"},
+    {"name":"岸边回望","eye":[11.5,5.62,8.5],"yaw":121,"pitch":-7,"fov":64,
+     "note":"沿岸斜看，比较原来的三跨和加柱后的节奏，看看哪一处更需要留空。"}
+  ]
+}
