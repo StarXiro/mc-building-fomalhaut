@@ -1,0 +1,8 @@
+{
+  "steps": {
+    "ground":{"files":["terrain.json"]},
+    "frame":{"needs":["ground"],"files":["scene.json"]},
+    "walk":{"needs":["frame"],"files":["route.json"]},
+    "look":{"needs":["frame"],"files":["view.json","select.json"]}
+  }
+}

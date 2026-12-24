@@ -1,0 +1,4 @@
+-r requirements-images.txt
+nbtlib>=2.0.4
+PyYAML>=6.0
+ruff>=0.9

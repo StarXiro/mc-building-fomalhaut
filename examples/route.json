@@ -1,0 +1,7 @@
+{
+  "blocks":[[0,0,0,"stone"],[1,0,0,"stone"],[2,0,0,"stone"],
+            [1,2,0,"stone_slab[type=top]"]],
+  "models":{"stone":{"solid":true},"stone_slab[type=top]":{"collision":[[0,8,0,16,16,16]]}},
+  "route":[[0.5,1,0.5],[2.5,1,0.5]],
+  "stride":0.15
+}

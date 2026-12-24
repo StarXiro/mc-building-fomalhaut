@@ -1,0 +1,6 @@
+interface:
+  display_name: "北落师门 · Fomalhaut"
+  short_description: "建筑与地形设计、配色微雕、看图复刻、结构导出与实机审图"
+  default_prompt: "使用 $minecraft-building 结合我的参考、版本和场地开展设计、建造或复查。"
+policy:
+  allow_implicit_invocation: true

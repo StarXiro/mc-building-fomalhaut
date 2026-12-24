@@ -1,0 +1,10 @@
+{
+  "expected":["入口","回望"],
+  "views":[{
+    "name":"入口","before":"before.png","after":"after.png",
+    "previous":{"eye":[0,6.62,0],"yaw":90,"pitch":0,"fov":70,"conditions":"day clear vanilla 12 chunks"},
+    "camera":{"eye":[0,6.62,0],"yaw":90,"pitch":0,"fov":70,"conditions":"day clear vanilla 12 chunks"},
+    "regions":{"门洞":[200,150,340,430]},
+    "note":"对照柱脚阴影和第二跨的亮边。"
+  }]
+}

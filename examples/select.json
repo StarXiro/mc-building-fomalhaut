@@ -1,0 +1,17 @@
+{
+  "parts": [
+    {"state":"spruce_planks","color":"#80583D"},
+    {"state":"spruce_trapdoor[open=true,facing=north,half=bottom]","color":"#806145",
+     "boxes":[[0,0,13,16,16,16]]},
+    {"state":"glass_pane[north=false,south=false,west=false,east=false]",
+     "color":"#C5E2E2","boxes":[[7,0,7,9,16,9]],"coverage":{"south":0.14}},
+    {"state":"oak_log[axis=y]","color":"#685334","faces":{"up":"#AB9262"}}
+  ],
+  "target":{"south":"#85634A","up":"#977454"},
+  "back":{"south":"#504238"},
+  "touch":["up","down"],
+  "max_size":[16,16,4],
+  "distance":24,
+  "height":900,
+  "fov":70
+}
