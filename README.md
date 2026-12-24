@@ -1,5 +1,7 @@
 # 北落师门 · Fomalhaut
 
+> **免责声明：** 本项目99%内容由codex生成，本人未对其生成内容进行监督。
+
 Minecraft building skill for AI agents
 
 让 AI 从玩家的位置看建筑。先想清楚人从哪儿来、在哪里停下、抬头看见什么，再把空间、结构和光色落到方块上。
